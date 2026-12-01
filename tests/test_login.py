@@ -40,9 +40,10 @@ class TestLogin:
         login_page.login("", "")
         assert login_page.get_error() == "Username and password are required"
 
+    @allure.issue("https://rogeliosworkspace-44149505.atlassian.net/browse/QAE2E-17", "QAE2E-17")
     @allure.story("US-2 Login field validation")
     @allure.severity(allure.severity_level.CRITICAL)
-    @allure.title("TC-04 Password is case-sensitive (EXPECTED TO FAIL IN v1.0.0 - BUG-002)")
+    @allure.title("TC-04 Password is case-sensitive")
     @pytest.mark.regression
     def test_tc04_password_is_case_sensitive(self, login_page):
         login_page.login(VALID_USER, "admin123")  # wrong case on purpose

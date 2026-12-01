@@ -36,9 +36,10 @@ class TestRegister:
         register_page.register("admin", "other@example.com", "Secret123")
         assert register_page.get_error() == "Username already exists"
 
+    @allure.issue("https://rogeliosworkspace-44149505.atlassian.net/browse/QAE2E-16", "QAE2E-16")
     @allure.story("US-5 Registration field validation")
     @allure.severity(allure.severity_level.CRITICAL)
-    @allure.title("TC-07 Invalid email format is rejected (EXPECTED TO FAIL IN v1.0.0 - BUG-001)")
+    @allure.title("TC-07 Invalid email format is rejected")
     @pytest.mark.regression
     def test_tc07_invalid_email_rejected(self, register_page, db, user_cleanup, unique_username):
         user_cleanup.append(unique_username)  # cleanup even when the bug lets it through

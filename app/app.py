@@ -1,8 +1,10 @@
 import os
+import re
 import mysql.connector
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
+EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "dev-secret-change-me")
@@ -52,10 +54,8 @@ def login():
         if not username or not password:
             error = "Username and password are required"
         else:
-            # BUG-002 (v1.0.0): MySQL's default collation is case-insensitive,
-            # so "admin123" is accepted for the password "Admin123".
             user = run_query(
-                "SELECT id, username FROM users WHERE username=%s AND password=%s",
+                "SELECT id, username FROM users WHERE username=%s AND BINARY password=%s",
                 (username, password),
                 fetch="one",
             )
@@ -75,10 +75,11 @@ def register():
         password = request.form.get("password", "")
         if not username or not email or not password:
             error = "All fields are required"
+        elif not EMAIL_REGEX.match(email):
+            error = "Invalid email format"
         elif len(password) < 6:
             error = "Password must be at least 6 characters"
         else:
-            # BUG-001 (v1.0.0): the email format is never validated.
             exists = run_query("SELECT id FROM users WHERE username=%s", (username,), fetch="one")
             if exists:
                 error = "Username already exists"
